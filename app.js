@@ -112,6 +112,7 @@
   function deleteSubgroup(id){const g=data.groups.find(x=>x.subgroups.some(s=>s.id===id)),s=g?.subgroups.find(x=>x.id===id);if(!s||!confirm("「"+s.name+"」と中のサイトを削除しますか？"))return;g.subgroups=g.subgroups.filter(x=>x.id!==id);save();render();notify("サブグループを削除しました");}
   function deleteSite(id){const g=data.groups.find(x=>x.subgroups.some(s=>s.sites.some(t=>t.id===id))),s=g?.subgroups.find(x=>x.sites.some(t=>t.id===id)),site=s?.sites.find(x=>x.id===id);if(!site||!confirm("「"+site.name+"」を削除しますか？"))return;s.sites=s.sites.filter(x=>x.id!==id);save();render();notify("サイトを削除しました");}
   $("#add-group-side").onclick=()=>openForm("group");
+  $("#add-group-button").onclick=()=>openForm("group");
   $("#add-site-button").onclick=()=>{const g=data.groups.find(x=>x.id===selectedGroup)||data.groups[0];if(!g){notify("先にグループを作成してください");openForm("group");return;}const s=g.subgroups[0];if(!s){notify("先にサブグループを作成してください");openForm("subgroup",{groupId:g.id});return;}openForm("site",{groupId:g.id,subgroupId:s.id});};
   $("#save-button").onclick=()=>save(true);
   $("#search-input").addEventListener("input",e=>{searchTerm=e.target.value;render();$("#search-input").focus();});
