@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f8">
+  <meta name="description" content="Webサイトをグループとサブグループで整理するリンクデータベース">
+  <title>Lists — Web Library</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="./" aria-label="Lists ホーム"><span class="brand-mark">L</span><span>Lists<span class="brand-sub">WEB LIBRARY</span></span></a>
+      <div class="sidebar-label">LIBRARY</div>
+      <nav id="group-nav" class="group-nav" aria-label="グループ一覧"></nav>
+      <button class="nav-add" id="add-group-side"><span>＋</span> グループを追加</button>
+      <div class="sidebar-bottom">
+        <div class="storage-indicator"><span class="status-dot"></span><span id="save-status">ブラウザに保存</span></div>
+        <p>データはこのブラウザ内に保存されます。</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>LIBRARY</span><span class="crumb-sep">/</span><strong id="breadcrumb-current">すべてのサイト</strong></div>
+        <div class="top-actions">
+          <label class="search-box"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="サイトを検索..." autocomplete="off"><kbd>⌘ K</kbd></label>
+          <button class="button button-quiet" id="import-button">インポート</button>
+          <button class="button button-quiet" id="export-button">エクスポート</button>
+          <input id="import-input" type="file" accept=".json,application/json" hidden>
+        </div>
+      </header>
+
+      <section class="content">
+        <div class="page-heading">
+          <div><div class="eyebrow" id="page-eyebrow">YOUR COLLECTION</div><h1 id="page-title">すべてのサイト</h1><p id="page-description">お気に入りのWebサイトを、見つけやすく整理。</p></div>
+          <div class="heading-actions"><button class="button button-outline" id="save-button">↓ <span>保存</span></button><button class="button button-primary" id="add-site-button">＋ サイトを追加</button></div>
+        </div>
+        <div class="stats-row">
+          <div class="stat"><span class="stat-value" id="stat-sites">0</span><span class="stat-label">WEBSITES</span></div>
+          <div class="stat-divider"></div>
+          <div class="stat"><span class="stat-value" id="stat-groups">0</span><span class="stat-label">GROUPS</span></div>
+          <div class="stat-divider"></div>
+          <div class="stat"><span class="stat-value" id="stat-subgroups">0</span><span class="stat-label">COLLECTIONS</span></div>
+        </div>
+        <div id="search-summary" class="search-summary" hidden></div>
+        <div id="library-content"></div>
+        <footer class="footer"><span>LISTS · YOUR PERSONAL WEB LIBRARY</span><span id="last-saved">LOCAL STORAGE</span></footer>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="item-dialog" class="modal">
+    <form id="item-form" method="dialog">
+      <div class="modal-head"><div><div class="eyebrow" id="modal-eyebrow">NEW ITEM</div><h2 id="modal-title">サイトを追加</h2></div><button type="button" class="icon-button" data-close aria-label="閉じる">×</button></div>
+      <div id="modal-fields" class="modal-fields"></div>
+      <div class="modal-actions"><button type="button" class="button button-quiet" data-close>キャンセル</button><button type="submit" class="button button-primary">保存する</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
