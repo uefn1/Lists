@@ -17,7 +17,7 @@
       id:String(g.id || uid()),name:String(g.name || "名称未設定"),description:String(g.description || ""),
       subgroups:Array.isArray(g.subgroups) ? g.subgroups.map(s => ({
         id:String(s.id || uid()),name:String(s.name || "名称未設定"),
-        sites:Array.isArray(s.sites) ? s.sites.map(site => ({id:String(site.id || uid()),name:String(site.name || "名称未設定"),url:String(site.url || ""),description:String(site.description || "")})) : []
+        sites:Array.isArray(s.sites) ? s.sites.map(site => ({id:String(site.id || uid()),name:String(site.name || "名称未設定"),url:String(site.url || ""),description:String(site.description || ""),language:String(site.language || "")})) : []
       })) : []
     }))};
   }
@@ -41,7 +41,7 @@
   function siteCard(site) {
     const url=safeUrl(site.url), host=url?new URL(url).hostname:"";
     const favicon=host?'<img src="https://www.google.com/s2/favicons?domain='+encodeURIComponent(host)+'&sz=64" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'↗';
-    return '<article class="site-card"><div class="site-favicon">'+favicon+'</div><div class="site-info">'+(url?'<a class="site-name" href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(site.name)+'</a>':'<span class="site-name">'+escapeHtml(site.name)+'</span>')+'<span class="site-url">'+escapeHtml(site.url || "URL未設定")+'</span>'+(site.description?'<p class="site-description">'+escapeHtml(site.description)+'</p>':"")+'</div><div class="card-actions"><button class="icon-button" title="編集" aria-label="編集" data-edit-site="'+escapeHtml(site.id)+'">✎</button><button class="icon-button" title="削除" aria-label="削除" data-delete-site="'+escapeHtml(site.id)+'">×</button></div></article>';
+    return '<article class="site-card"><div class="site-favicon">'+favicon+'</div><div class="site-info">'+(url?'<a class="site-name" href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(site.name)+'</a>':'<span class="site-name">'+escapeHtml(site.name)+'</span>')+'<span class="site-url">'+escapeHtml(site.url || "URL未設定")+'</span>'+(site.description?'<p class="site-description">'+escapeHtml(site.description)+'</p>':"")+(site.language?'<span class="site-language">LANG · '+escapeHtml(site.language)+'</span>':"")+'</div><div class="card-actions"><button class="icon-button" title="編集" aria-label="編集" data-edit-site="'+escapeHtml(site.id)+'">✎</button><button class="icon-button" title="削除" aria-label="削除" data-delete-site="'+escapeHtml(site.id)+'">×</button></div></article>';
   }
   function render() {
     renderNav();
@@ -56,7 +56,7 @@
     $("#stat-subgroups").textContent=data.groups.reduce((n,g)=>n+g.subgroups.length,0);
     const q=searchTerm.trim().toLowerCase();
     $("#search-summary").hidden=!q;
-    if(q) $("#search-summary").textContent="「"+searchTerm+"」の検索結果 · "+allSites().filter(s=>[s.name,s.url,s.description,s.groupName,s.subgroupName].some(v=>v.toLowerCase().includes(q))).length+" 件";
+    if(q) $("#search-summary").textContent="「"+searchTerm+"」の検索結果 · "+allSites().filter(s=>[s.name,s.url,s.description,s.language,s.groupName,s.subgroupName].some(v=>v.toLowerCase().includes(q))).length+" 件";
     let html="";
     if(q) {
       const found=allSites().filter(s=>[s.name,s.url,s.description,s.groupName,s.subgroupName].some(v=>v.toLowerCase().includes(q)));
@@ -87,7 +87,7 @@
   function field(label,name,value="",type="text",hint="") {return '<div class="field"><label for="field-'+name+'">'+label+'</label><input id="field-'+name+'" name="'+name+'" type="'+type+'" value="'+escapeHtml(value)+'" '+(name==="url"?'placeholder="https://example.com"':'')+' required="'+(name==="name"||name==="url")+'">'+(hint?'<span class="field-hint">'+hint+'</span>':"")+'</div>';}
   function openForm(type,opts={}) {
     editing={type,...opts};const item=opts.item||{};
-    const configs={group:{title:item?"グループを編集":"グループを追加",eyebrow:"GROUP",fields:field("グループ名","name",item.name)+ '<div class="field"><label for="field-description">説明（任意）</label><textarea id="field-description" name="description">'+escapeHtml(item.description||"")+'</textarea></div>'},subgroup:{title:item?"サブグループを編集":"サブグループを追加",eyebrow:"COLLECTION",fields:field("サブグループ名","name",item.name)},site:{title:item?"サイトを編集":"サイトを追加",eyebrow:"WEBSITE",fields:field("サイト名","name",item.name)+field("URL","url",item.url,"url")+ '<div class="field"><label for="field-description">説明（任意）</label><textarea id="field-description" name="description">'+escapeHtml(item.description||"")+'</textarea></div>'}};
+    const configs={group:{title:item?"グループを編集":"グループを追加",eyebrow:"GROUP",fields:field("グループ名","name",item.name)+ '<div class="field"><label for="field-description">説明（任意）</label><textarea id="field-description" name="description">'+escapeHtml(item.description||"")+'</textarea></div>'},subgroup:{title:item?"サブグループを編集":"サブグループを追加",eyebrow:"COLLECTION",fields:field("サブグループ名","name",item.name)},site:{title:item?"サイトを編集":"サイトを追加",eyebrow:"WEBSITE",fields:field("サイト名","name",item.name)+field("URL","url",item.url,"url")+field("対応言語（任意）","language",item.language||"","text","例：日本語、英語、English")+ '<div class="field"><label for="field-description">説明（任意）</label><textarea id="field-description" name="description">'+escapeHtml(item.description||"")+'</textarea></div>'}};
     const c=configs[type];$("#modal-title").textContent=c.title;$("#modal-eyebrow").textContent=c.eyebrow;$("#modal-fields").innerHTML=c.fields;dialog.showModal();$("#field-name").focus();
   }
   function closeForm(){dialog.close();editing=null;}
@@ -97,7 +97,7 @@
     const {type,groupId,subgroupId,item}=editing;
     if(type==="group"){if(item)Object.assign(item,{name,description});else data.groups.push({id:uid(),name,description,subgroups:[]});}
     if(type==="subgroup"){const g=data.groups.find(x=>x.id===groupId);if(!g)return;if(item)item.name=name;else g.subgroups.push({id:uid(),name,sites:[]});}
-    if(type==="site"){const g=data.groups.find(x=>x.id===groupId),s=g?.subgroups.find(x=>x.id===subgroupId);if(!s)return;const site={name,url:String(fd.get("url")||"").trim(),description};if(!safeUrl(site.url)){notify("http または https で始まるURLを入力してください");return;}if(item)Object.assign(item,site);else s.sites.push({id:uid(),...site});}
+    if(type==="site"){const g=data.groups.find(x=>x.id===groupId),s=g?.subgroups.find(x=>x.id===subgroupId);if(!s)return;const site={name,url:String(fd.get("url")||"").trim(),description,language:String(fd.get("language")||"").trim()};if(!safeUrl(site.url)){notify("http または https で始まるURLを入力してください");return;}if(item)Object.assign(item,site);else s.sites.push({id:uid(),...site});}
     closeForm();save();render();notify("保存しました");
   });
   function deleteGroup(id){const g=data.groups.find(x=>x.id===id);if(!g||!confirm("「"+g.name+"」と中のすべてのサイトを削除しますか？"))return;data.groups=data.groups.filter(x=>x.id!==id);if(selectedGroup===id)selectedGroup="all";save();render();notify("グループを削除しました");}
