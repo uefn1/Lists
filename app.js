@@ -84,10 +84,18 @@
     const empty=$("#empty-add-group");if(empty)empty.onclick=()=>openForm("group");
   }
   const dialog=$("#item-dialog");
+  const languageOptions=["日本語","英語","中国語（簡体字）","中国語（繁体字）","韓国語","フランス語","ドイツ語","スペイン語","ポルトガル語","イタリア語","ロシア語","アラビア語","ヒンディー語","インドネシア語","タイ語","ベトナム語","その他"];
+  function languageField(value="") {
+    const selected=String(value||"").split(/[,、，]/).map(v=>v.trim()).filter(Boolean);
+    const known=languageOptions.filter(v=>selected.includes(v));
+    const unknown=selected.filter(v=>!languageOptions.includes(v));
+    const options=languageOptions.map(v=>'<option value="'+escapeHtml(v)+'" '+(known.includes(v)?"selected":"")+'>'+escapeHtml(v)+'</option>').join("");
+    return '<div class="field"><label for="field-language">対応言語（複数選択可）</label><select id="field-language" name="language" multiple size="6">'+options+'</select><span class="field-hint">Ctrl（Windows）または⌘（Mac）を押しながら選択すると複数選べます。'+(unknown.length?' 旧データの未登録言語：'+escapeHtml(unknown.join("、")):'')+'</span></div>';
+  }
   function field(label,name,value="",type="text",hint="") {return '<div class="field"><label for="field-'+name+'">'+label+'</label><input id="field-'+name+'" name="'+name+'" type="'+type+'" value="'+escapeHtml(value)+'" '+(name==="url"?'placeholder="https://example.com"':'')+' required="'+(name==="name"||name==="url")+'">'+(hint?'<span class="field-hint">'+hint+'</span>':"")+'</div>';}
   function openForm(type,opts={}) {
     editing={type,...opts};const item=opts.item||{};
-    const configs={group:{title:item?"グループを編集":"グループを追加",eyebrow:"GROUP",fields:field("グループ名","name",item.name)+ '<div class="field"><label for="field-description">説明（任意）</label><textarea id="field-description" name="description">'+escapeHtml(item.description||"")+'</textarea></div>'},subgroup:{title:item?"サブグループを編集":"サブグループを追加",eyebrow:"COLLECTION",fields:field("サブグループ名","name",item.name)},site:{title:item?"サイトを編集":"サイトを追加",eyebrow:"WEBSITE",fields:field("サイト名","name",item.name)+field("URL","url",item.url,"url")+field("対応言語（任意）","language",item.language||"","text","例：日本語、英語、English")+ '<div class="field"><label for="field-description">説明（任意）</label><textarea id="field-description" name="description">'+escapeHtml(item.description||"")+'</textarea></div>'}};
+    const configs={group:{title:item?"グループを編集":"グループを追加",eyebrow:"GROUP",fields:field("グループ名","name",item.name)+ '<div class="field"><label for="field-description">説明（任意）</label><textarea id="field-description" name="description">'+escapeHtml(item.description||"")+'</textarea></div>'},subgroup:{title:item?"サブグループを編集":"サブグループを追加",eyebrow:"COLLECTION",fields:field("サブグループ名","name",item.name)},site:{title:item?"サイトを編集":"サイトを追加",eyebrow:"WEBSITE",fields:field("サイト名","name",item.name)+field("URL","url",item.url,"url")+languageField(item.language||"")+ '<div class="field"><label for="field-description">説明（任意）</label><textarea id="field-description" name="description">'+escapeHtml(item.description||"")+'</textarea></div>'}};
     const c=configs[type];$("#modal-title").textContent=c.title;$("#modal-eyebrow").textContent=c.eyebrow;$("#modal-fields").innerHTML=c.fields;dialog.showModal();$("#field-name").focus();
   }
   function closeForm(){dialog.close();editing=null;}
@@ -97,7 +105,7 @@
     const {type,groupId,subgroupId,item}=editing;
     if(type==="group"){if(item)Object.assign(item,{name,description});else data.groups.push({id:uid(),name,description,subgroups:[]});}
     if(type==="subgroup"){const g=data.groups.find(x=>x.id===groupId);if(!g)return;if(item)item.name=name;else g.subgroups.push({id:uid(),name,sites:[]});}
-    if(type==="site"){const g=data.groups.find(x=>x.id===groupId),s=g?.subgroups.find(x=>x.id===subgroupId);if(!s)return;const site={name,url:String(fd.get("url")||"").trim(),description,language:String(fd.get("language")||"").trim()};if(!safeUrl(site.url)){notify("http または https で始まるURLを入力してください");return;}if(item)Object.assign(item,site);else s.sites.push({id:uid(),...site});}
+    if(type==="site"){const g=data.groups.find(x=>x.id===groupId),s=g?.subgroups.find(x=>x.id===subgroupId);if(!s)return;const site={name,url:String(fd.get("url")||"").trim(),description,language:fd.getAll("language").map(v=>String(v).trim()).filter(Boolean).join("、")};if(!safeUrl(site.url)){notify("http または https で始まるURLを入力してください");return;}if(item)Object.assign(item,site);else s.sites.push({id:uid(),...site});}
     closeForm();save();render();notify("保存しました");
   });
   function deleteGroup(id){const g=data.groups.find(x=>x.id===id);if(!g||!confirm("「"+g.name+"」と中のすべてのサイトを削除しますか？"))return;data.groups=data.groups.filter(x=>x.id!==id);if(selectedGroup===id)selectedGroup="all";save();render();notify("グループを削除しました");}
