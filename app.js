@@ -89,8 +89,8 @@
     const selected=String(value||"").split(/[,、，]/).map(v=>v.trim()).filter(Boolean);
     const known=languageOptions.filter(v=>selected.includes(v));
     const unknown=selected.filter(v=>!languageOptions.includes(v));
-    const options=languageOptions.map(v=>'<option value="'+escapeHtml(v)+'" '+(known.includes(v)?"selected":"")+'>'+escapeHtml(v)+'</option>').join("");
-    return '<div class="field"><label for="field-language">対応言語（複数選択可）</label><select id="field-language" name="language" multiple size="6">'+options+'</select><span class="field-hint">Ctrl（Windows）または⌘（Mac）を押しながら選択すると複数選べます。'+(unknown.length?' 旧データの未登録言語：'+escapeHtml(unknown.join("、")):'')+'</span></div>';
+    const options=[...languageOptions,...unknown].map(v=>'<option value="'+escapeHtml(v)+'" '+(selected.includes(v)?"selected":"")+'>'+escapeHtml(v)+'</option>').join("");
+    return '<div class="field"><label for="field-language">対応言語（複数選択可）</label><select id="field-language" name="language" multiple size="6">'+options+'</select><span class="field-hint">Ctrl（Windows）または⌘（Mac）を押しながら選択すると複数選べます。'+(unknown.length?' 旧データの言語：'+escapeHtml(unknown.join("、")):'')+'</span></div>';
   }
   function field(label,name,value="",type="text",hint="") {return '<div class="field"><label for="field-'+name+'">'+label+'</label><input id="field-'+name+'" name="'+name+'" type="'+type+'" value="'+escapeHtml(value)+'" '+(name==="url"?'placeholder="https://example.com"':'')+' required="'+(name==="name"||name==="url")+'">'+(hint?'<span class="field-hint">'+hint+'</span>':"")+'</div>';}
   function openForm(type,opts={}) {
